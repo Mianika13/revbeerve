@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
+import posts from './posts.json'
 
 const SITE = 'https://revbeerve.hu'
 const T = SITE + '/wp-content/uploads/elementor/thumbs/'
@@ -10,6 +11,8 @@ const IMG = {
   siker: T + 'aniko-31-scaled-qwv1k7vohtgnxvl5c0tlbu3z1ohdon9vlzuwbbth3g.jpg',
   ero: T + 'aniko-66-scaled-qwv1kfee0hqyira8442lvs7nsrgbe83qb12s5jibpo.jpg',
 }
+const TITLE = document.title
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 const BOOK = 'https://calendly.com/aniko-miskei/revbe_erve'
 
 const chapters = [
@@ -25,15 +28,6 @@ const chapters = [
     p: ['Rengeteg férfival beszéltem azzal az őszinte kíváncsisággal, hogy valóban lássam őt. Voltak mondataik, amik szívenütöttek és a mai napig élénken élnek bennem. Sok férfi nem ismeri azt az érzést, amikor egy nő hazavárja. A férfiakban fájó hiányként él, hogy nem látják a lelküket. De ezt soha nem fogod hallani tőlük.',
       'Ahogy én változtam, a férfiakkal való kapcsolódásom is teljesen megváltozott. Rájöttem, hogy a párkapcsolatataimban korábban megjelent ezernyi „Miért?” kérdésemnek valójában semmi értelme nincs. Az, hogy milyen egyértelmű és egyszerű irányvonalak mentén működnek a férfiak egyszerre volt számomra felszabadító és tiszteletreméltó.',
       'A végső lökést egy párját kereső kliensemmel való ülés adta. Pontosan tudta „mi a baj vele”, mik a szülői mintái, de egy lépéssel sem került közelebb a boldog párkapcsolathoz. Amikor megmutatta az online társkeresőn használt bemutatkozóját, a szöveg visszatükrözte a negatív képét a férfiakról és a frusztráltságát. Azonnal tudtam, hogy a párkereső nőknek mire lenne szükségük.'] },
-]
-
-const posts = [
-  ['Félsz újra csalódni? Így hozhatsz jó döntéseket a párválasztásban!', 'felsz-ujra-csalodni-igy-hozhatsz-jo-donteseket-a-parvalasztasban'],
-  ['Önismeret: hogyan akadályozza a párkeresést?', 'onismeret-hogyan-akadalyozza-a-parkeresest'],
-  ['Hol vannak a minőségi férfiak?', 'hol-vannak-a-minosegi-ferfiak'],
-  ['Miért nehéz ma párt találni?', 'miert-nehez-ma-part-talalni'],
-  ['„Legyél boldog és rád talál a szerelem” hazugsága', 'legyel-boldog-ea-rad-talal-a-szerelem'],
-  ['A társkeresők magányosabbá tesznek, mint valaha', 'a-tarskeresok-maganyosabba-tesznek-mint-valaha'],
 ]
 
 const fade = { hidden: { opacity: 0, y: 40 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } } }
@@ -52,15 +46,102 @@ function Parallax({ src, alt }) {
   )
 }
 
-export default function App() {
-  const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 })
-  const [scrolled, setScrolled] = useState(false)
+const fmtDate = d => new Date(d).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' })
+
+// Egyszerű hash-alapú útválasztás: #/blog, #/blog/<slug>, minden más a főoldal (és annak horgonyai)
+function useRoute() {
+  const get = () => window.location.hash
+  const [hash, setHash] = useState(get)
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 30)
-    on(); window.addEventListener('scroll', on, { passive: true })
-    return () => window.removeEventListener('scroll', on)
+    const on = () => setHash(get())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
   }, [])
+  const m = hash.match(/^#\/blog(?:\/([^/?#]+))?\/?$/)
+  if (m) return m[1] ? { page: 'post', slug: decodeURIComponent(m[1]), hash } : { page: 'blog', hash }
+  return { page: 'home', hash }
+}
+
+function PostCard({ p, i }) {
+  return (
+    <Reveal delay={(i % 3) * 0.1}>
+      <a className="card" href={`#/blog/${p.slug}`}>
+        <div className="card-img"><img src={p.image} alt={p.title} loading="lazy" referrerPolicy="no-referrer" /></div>
+        <div className="card-body">
+          <div><time>{fmtDate(p.date)}</time><h3>{p.title}</h3></div>
+          <span>ELOLVASOM →</span>
+        </div>
+      </a>
+    </Reveal>
+  )
+}
+
+function Cta() {
+  return (
+    <section style={{ paddingTop: 0 }}>
+      <div className="wrap">
+        <Reveal className="cta">
+          <h2>Foglalj időpontot egy díjmentes konzultációra</h2>
+          <p>Mesélj a helyzetedről, és együtt megnézzük, hogyan juthatsz közelebb a boldog párkapcsolathoz.</p>
+          <a className="btn" href={BOOK} target="_blank" rel="noreferrer">Időpontot foglalok →</a>
+          <p className="note">Iratkozz fel a Szerelem Csütörtök hírlevélre a <a href={SITE + '/blog/'} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>blogoldalon</a>.</p>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+function BlogList() {
+  return (
+    <section className="page">
+      <div className="wrap">
+        <Reveal><h1 className="sec-title">RévbeÉrve blog</h1></Reveal>
+        <Reveal><p className="sec-sub">Egy blog azoknak a családra és kiteljesedett életre vágyó nőknek, akik nem találták még meg életük párját, de egy boldog párkapcsolattal szeretnék megteremteni egy elégedett élet alapjait.</p></Reveal>
+        <div className="cards">{posts.map((p, i) => <PostCard key={p.slug} p={p} i={i} />)}</div>
+      </div>
+    </section>
+  )
+}
+
+function Post({ slug }) {
+  const idx = posts.findIndex(p => p.slug === slug)
+  const p = posts[idx]
+  if (!p) return (
+    <section className="page"><div className="wrap" style={{ textAlign: 'center' }}>
+      <h1 className="sec-title">Ez a cikk nem található</h1>
+      <a className="btn" href="#/blog">Vissza a bloghoz</a>
+    </div></section>
+  )
+  const more = [...posts.slice(idx + 1), ...posts.slice(0, idx)].slice(0, 3)
+  return (
+    <>
+      <article className="page post">
+        <div className="wrap narrow">
+          <a className="back" href="#/blog">← Vissza a bloghoz</a>
+          <motion.time initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{fmtDate(p.date)}</motion.time>
+          <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>{p.title}</motion.h1>
+        </div>
+        <div className="wrap">
+          <motion.div className="post-cover" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
+            <img src={p.image} alt={p.title} referrerPolicy="no-referrer" />
+          </motion.div>
+        </div>
+        <div className="wrap narrow">
+          <div className="post-body" dangerouslySetInnerHTML={{ __html: p.html }} />
+        </div>
+      </article>
+      <Cta />
+      <section className="more">
+        <div className="wrap">
+          <Reveal><h2 className="sec-title">További cikkek</h2></Reveal>
+          <div className="cards">{more.map((m, i) => <PostCard key={m.slug} p={m} i={i} />)}</div>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function Home() {
   const heroRef = useRef(null)
   const { scrollYProgress: hp } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
   const heroY = useTransform(hp, [0, 1], [0, 90])
@@ -69,19 +150,6 @@ export default function App() {
 
   return (
     <>
-      <motion.div className="progress" style={{ scaleX }} />
-      <nav className={'nav' + (scrolled ? ' scrolled' : '')}>
-        <div className="wrap">
-          <a className="brand" href="#top"><img src={IMG.logo} alt="RévbeÉrve logó" referrerPolicy="no-referrer" />RévbeÉrve</a>
-          <div className="links">
-            <a href="#tortenet">Történetem</a>
-            <a href="#kuldetes">Küldetés</a>
-            <a href="#blog">Blog</a>
-            <a className="btn small" href={BOOK} target="_blank" rel="noreferrer">Időpontfoglalás</a>
-          </div>
-        </div>
-      </nav>
-
       <header className="hero" id="top" ref={heroRef}>
         <motion.div className="blob b1" style={{ y: blobY }} />
         <motion.div className="blob b2" style={{ y: heroY }} />
@@ -146,29 +214,60 @@ export default function App() {
       <section id="blog">
         <div className="wrap">
           <Reveal><h2 className="sec-title">RévbeÉrve blog</h2></Reveal>
-          <Reveal><p className="sec-sub">Egy blog azoknak a családra és kiteljesedett életre vágyó nőknek, akik nem találták még meg életük párját, de egy boldog párkapcsolattal szeretnék megteremteni egy elégedett életet alapjait.</p></Reveal>
-          <div className="cards">
-            {posts.map(([t, slug], i) => (
-              <Reveal key={slug} delay={(i % 3) * 0.1}>
-                <a className="card" href={`${SITE}/${slug}/`} target="_blank" rel="noreferrer">
-                  <h3>{t}</h3><span>ELOLVASOM →</span>
-                </a>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal><p className="sec-sub">Egy blog azoknak a családra és kiteljesedett életre vágyó nőknek, akik nem találták még meg életük párját, de egy boldog párkapcsolattal szeretnék megteremteni egy elégedett élet alapjait.</p></Reveal>
+          <div className="cards">{posts.slice(0, 6).map((p, i) => <PostCard key={p.slug} p={p} i={i} />)}</div>
+          <Reveal className="all-posts"><a className="btn ghost" href="#/blog">Összes cikk ({posts.length}) →</a></Reveal>
         </div>
       </section>
 
-      <section style={{ paddingTop: 0 }}>
+      <Cta />
+    </>
+  )
+}
+
+export default function App() {
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 })
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 30)
+    on(); window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
+  const route = useRoute()
+  const prevPage = useRef(null)
+  // útvonalváltáskor: cikkre/blogra lapozva fel a tetejére, főoldali horgonynál a szakaszhoz
+  useEffect(() => {
+    const post = route.page === 'post' && posts.find(p => p.slug === route.slug)
+    document.title = post ? `${post.title} | RévbeÉrve` : route.page === 'blog' ? 'Blog | RévbeÉrve' : TITLE
+    const id = route.hash.startsWith('#/') ? null : route.hash.slice(1)
+    const prev = prevPage.current
+    prevPage.current = route.page
+    if (route.page === 'home') {
+      // főoldalon belüli kattintásnál a böngésző maga görget (simán); betöltéskor / aloldalról érkezve mi ugrunk oda
+      if (!id || prev === 'home') return
+      const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }), 60)
+      return () => clearTimeout(t)
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [route.hash])
+
+  return (
+    <>
+      <motion.div className="progress" style={{ scaleX }} />
+      <nav className={'nav' + (scrolled ? ' scrolled' : '')}>
         <div className="wrap">
-          <Reveal className="cta">
-            <h2>Foglalj időpontot egy díjmentes konzultációra</h2>
-            <p>Mesélj a helyzetedről, és együtt megnézzük, hogyan juthatsz közelebb a boldog párkapcsolathoz.</p>
-            <a className="btn" href={BOOK} target="_blank" rel="noreferrer">Időpontot foglalok →</a>
-            <p className="note">Iratkozz fel a Szerelem Csütörtök hírlevélre a <a href={SITE + '/blog/'} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>blogoldalon</a>.</p>
-          </Reveal>
+          <a className="brand" href="#top"><img src={IMG.logo} alt="RévbeÉrve logó" referrerPolicy="no-referrer" />RévbeÉrve</a>
+          <div className="links">
+            <a href="#tortenet">Történetem</a>
+            <a href="#kuldetes">Küldetés</a>
+            <a href="#blog">Blog</a>
+            <a className="btn small" href={BOOK} target="_blank" rel="noreferrer">Időpontfoglalás</a>
+          </div>
         </div>
-      </section>
+      </nav>
+
+      {route.page === 'post' ? <Post slug={route.slug} /> : route.page === 'blog' ? <BlogList /> : <Home />}
 
       <footer>
         <div className="soc">
