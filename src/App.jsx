@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
 import posts from './posts.json'
 import Profile, { LoginCard } from './Profile.jsx'
-import { watchUser } from './firebase.js'
+import { BookingPage, AdminPage } from './Booking.jsx'
+import { watchUser, isAdmin } from './firebase.js'
 
 const SITE = 'https://revbeerve.hu'
 const T = SITE + '/wp-content/uploads/elementor/thumbs/'
@@ -15,7 +16,7 @@ const IMG = {
 }
 const TITLE = document.title
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
-const BOOK = 'https://calendly.com/aniko-miskei/revbe_erve'
+const BOOK = '#/foglalas' // saját foglalási rendszer
 
 const chapters = [
   { n: '01', tag: 'Fordulat', img: IMG.fordulat, title: '„Az én személyiségem túlságosan egészséges ahhoz, hogy benne maradjak ebben az ismerkedésben.”',
@@ -62,6 +63,8 @@ function useRoute() {
   const m = hash.match(/^#\/blog(?:\/([^/?#]+))?\/?$/)
   if (m) return m[1] ? { page: 'post', slug: decodeURIComponent(m[1]), hash } : { page: 'blog', hash }
   if (/^#\/profil\/?$/.test(hash)) return { page: 'profile', hash }
+  if (/^#\/foglalas\/?$/.test(hash)) return { page: 'booking', hash }
+  if (/^#\/admin\/?$/.test(hash)) return { page: 'admin', hash }
   return { page: 'home', hash }
 }
 
@@ -86,7 +89,7 @@ function Cta() {
         <Reveal className="cta">
           <h2>Foglalj időpontot egy díjmentes konzultációra</h2>
           <p>Mesélj a helyzetedről, és együtt megnézzük, hogyan juthatsz közelebb a boldog párkapcsolathoz.</p>
-          <a className="btn" href={BOOK} target="_blank" rel="noreferrer">Időpontot foglalok →</a>
+          <a className="btn" href={BOOK}>Időpontot foglalok →</a>
           <p className="note">Iratkozz fel a Szerelem Csütörtök hírlevélre a <a href={SITE + '/blog/'} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>blogoldalon</a>.</p>
         </Reveal>
       </div>
@@ -166,7 +169,7 @@ function Home() {
               Családra és kiteljesedett életre vágyó nőket támogatok abban, hogy strukturált folyamaton keresztül, sikerélményekkel és erősödő önbecsüléssel találják meg az életük párját.
             </motion.p>
             <motion.div className="cta-row" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65, duration: 0.9 }}>
-              <a className="btn" href={BOOK} target="_blank" rel="noreferrer">Foglalj időpontot egy díjmentes konzultációra →</a>
+              <a className="btn" href={BOOK}>Foglalj időpontot egy díjmentes konzultációra →</a>
               <a className="btn ghost" href="#tortenet">A történetem</a>
             </motion.div>
           </div>
@@ -244,7 +247,7 @@ export default function App() {
   // útvonalváltáskor: cikkre/blogra lapozva fel a tetejére, főoldali horgonynál a szakaszhoz
   useEffect(() => {
     const post = route.page === 'post' && posts.find(p => p.slug === route.slug)
-    document.title = post ? `${post.title} | RévbeÉrve` : route.page === 'blog' ? 'Blog | RévbeÉrve' : route.page === 'profile' ? 'Profilom | RévbeÉrve' : TITLE
+    document.title = post ? `${post.title} | RévbeÉrve` : route.page === 'blog' ? 'Blog | RévbeÉrve' : ({ profile: 'Profilom | RévbeÉrve', booking: 'Időpontfoglalás | RévbeÉrve', admin: 'Admin | RévbeÉrve' })[route.page] || TITLE
     const id = route.hash.startsWith('#/') ? null : route.hash.slice(1)
     const prev = prevPage.current
     prevPage.current = route.page
@@ -267,7 +270,8 @@ export default function App() {
             <a href="#tortenet">Történetem</a>
             <a href="#kuldetes">Küldetés</a>
             <a href="#blog">Blog</a>
-            <a className="btn small" href={BOOK} target="_blank" rel="noreferrer">Időpontfoglalás</a>
+            {isAdmin(user) && <a href="#/admin">Admin</a>}
+            <a className="btn small" href={BOOK}>Időpontfoglalás</a>
             <a className="account" href="#/profil" title={user ? 'Profilom' : 'Belépés'}>
               {user?.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : <span className="acc-ico">{user ? (user.displayName || '?')[0] : '♡'}</span>}
               <span className="acc-label">{user ? 'Profilom' : 'Belépés'}</span>
@@ -276,8 +280,11 @@ export default function App() {
         </div>
       </nav>
 
-      {route.page === 'profile'
-        ? (user === undefined ? <section className="page"><div className="wrap narrow"><p className="loading">Betöltés…</p></div></section> : user ? <Profile user={user} /> : <LoginCard />)
+      {['profile', 'admin', 'booking'].includes(route.page) && user === undefined
+        ? <section className="page"><div className="wrap narrow"><p className="loading">Betöltés…</p></div></section>
+        : route.page === 'profile' ? (user ? <Profile user={user} /> : <LoginCard />)
+        : route.page === 'admin' ? (user ? <AdminPage user={user} /> : <LoginCard />)
+        : route.page === 'booking' ? <BookingPage user={user} />
         : route.page === 'post' ? <Post slug={route.slug} /> : route.page === 'blog' ? <BlogList /> : <Home />}
 
       <footer>

@@ -1,17 +1,52 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Mindenki csak a saját profilját olvashatja és írhatja.
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'aniko@revbeerve.hu' && request.auth.token.email_verified == true;
+    }
+
+    // Profil: mindenki csak a sajátját olvashatja/írhatja; az admin olvashatja.
     match /profiles/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'age', 'status', 'children', 'values', 'obstacle', 'sunday', 'consent', 'createdAt', 'updatedAt'])
         && request.resource.data.consent == true
         && request.resource.data.name is string && request.resource.data.name.size() <= 60
         && request.resource.data.values is list && request.resource.data.values.size() <= 3
         && request.resource.data.sunday is string && request.resource.data.sunday.size() <= 400;
     }
-    // Minden más tiltott.
+
+    // Elérhetőség és alkalomtípusok: bárki olvashatja, csak az admin írhatja.
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /eventTypes/{typeId} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80;
+    }
+
+    // Foglalt idősávok (zárak): bárki láthatja, hogy mikor foglalt (személyes adat nincs benne); írni csak a szerver és az admin tud.
+    match /slots/{slotId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Foglalások: a foglaló a sajátját, az admin mindet olvashatja. Írni csak a szerver (Cloud Functions) tud.
+    match /bookings/{bookingId} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Díjmentes konzultáció jogosultság: csak olvasható, a szerver kezeli.
+    match /entitlements/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

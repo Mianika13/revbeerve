@@ -155,3 +155,118 @@ footer .soc a:hover{color:var(--pink)}
 .form-actions .btn:disabled{opacity:.6;cursor:wait}
 .saved{color:#2e7d32;font-weight:600}
 @media(max-width:600px){.auth-card{padding:40px 22px}.profile-form fieldset{padding:22px 18px}.profile-head{flex-direction:column;text-align:center}}
+
+/* foglalás */
+.page-title{font-size:clamp(1.9rem,4vw,2.8rem);margin:6px 0 24px}
+.price-box{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 24px;margin-bottom:28px}
+.pill{display:inline-block;border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:600;background:var(--line);color:var(--plum)}
+.pill.ok{background:#e3f4e6;color:#1f6b2c}
+.notice{background:var(--pink-soft);border-radius:14px;padding:12px 16px;margin:14px 0;font-size:.95rem}
+.auth-inline{text-align:center;background:#fff;border:1px dashed var(--pink);border-radius:22px;padding:26px;margin-bottom:28px}
+.auth-inline p{margin-bottom:16px}
+.empty{text-align:center;opacity:.8;padding:30px 0}
+.empty a{color:var(--pink);text-decoration:underline}
+.days{display:flex;flex-direction:column;gap:26px;padding-bottom:120px}
+.day h3,.day h4{font-family:'Lora',serif;color:var(--plum);font-size:1.15rem;margin-bottom:12px;text-transform:capitalize}
+.times{display:flex;flex-wrap:wrap;gap:10px}
+.time{font:inherit;font-weight:600;color:var(--plum);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 18px;cursor:pointer;transition:.2s;display:inline-flex;flex-direction:column;align-items:center;position:relative}
+.time small{font-weight:500;font-size:.72rem;opacity:.7}
+.time:hover:not(:disabled){border-color:var(--pink)}
+.time.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.time:disabled{cursor:not-allowed;opacity:.6}
+.confirm-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(720px,calc(100% - 24px));background:#fff;border-radius:22px;box-shadow:0 30px 70px -20px rgba(42,26,46,.45);padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;z-index:60;border:1px solid var(--line)}
+.confirm-bar b{display:block;color:var(--plum);font-family:'Lora',serif;font-size:1.1rem;text-transform:capitalize}
+.confirm-bar span{display:block;font-size:.9rem}
+.confirm-bar .form-err{margin-top:6px}
+.confirm-actions{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.confirm-actions .btn{border:0;cursor:pointer;font:inherit;font-weight:600}
+.cta-row.center{justify-content:center;margin-top:10px}
+.cta-row .btn{border:0;cursor:pointer;font:inherit;font-weight:600}
+@media(max-width:600px){.confirm-bar{flex-direction:column;align-items:stretch}.confirm-actions{justify-content:space-between}}
+/* foglalásaim */
+.my-bookings{background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px 28px;margin-bottom:40px}
+.my-bookings h2,.form-title{font-size:1.5rem;margin-bottom:14px}
+.my-bookings ul{list-style:none;margin:16px 0 20px;display:flex;flex-direction:column;gap:10px}
+.my-bookings li{display:flex;flex-direction:column;border-left:3px solid var(--pink);padding:4px 0 4px 14px}
+.my-bookings li.past{opacity:.55;border-color:var(--line)}
+.my-bookings li b{color:var(--plum);text-transform:capitalize}
+.my-bookings li a{color:var(--pink);font-weight:600;font-size:.9rem}
+/* admin */
+.admin .wrap{max-width:1100px}
+.tabs{display:flex;gap:8px;margin-bottom:26px;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-weight:600;background:none;border:0;padding:12px 18px;cursor:pointer;color:var(--ink);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--pink);border-color:var(--pink)}
+.toggle{display:flex;gap:8px;align-items:center;font-size:.9rem;margin-bottom:14px;cursor:pointer}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:20px}
+.admin-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.admin-table th{text-align:left;padding:14px 16px;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--pink);border-bottom:1px solid var(--line);white-space:nowrap}
+.admin-table td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+.admin-table td b{color:var(--plum);white-space:nowrap}
+.admin-table a{color:var(--pink)}
+.admin-table tr.past{opacity:.55}
+.st{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:600;background:var(--line);white-space:nowrap}
+.st.st-confirmed{background:#e3f4e6;color:#1f6b2c}
+.st.st-pending{background:#fff4d6;color:#7a5a00}
+.st.st-conflict{background:#fde2e1;color:#b3261e}
+.slot-form{background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px 28px;margin-bottom:36px}
+.slot-form h3,.admin-slots>h3{font-family:'Lora',serif;color:var(--plum);font-size:1.3rem;margin-bottom:16px}
+.slot-form .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:14px}
+.slot-form label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;font-weight:600;color:var(--plum)}
+.slot-form input,.slot-form select{font:inherit;font-weight:400;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream);color:var(--plum)}
+.slot-form .row{display:flex;gap:8px;align-items:center}
+.slot-form .row input{flex:1}
+.slot-form .btn{border:0;cursor:pointer;font:inherit;font-weight:600}
+.slot-form .btn.ghost{border:0}
+.slot-form .btn:disabled{opacity:.5;cursor:not-allowed}
+.slot-form .chips{margin:4px 0 10px}
+.admin-slots .day{margin-bottom:20px}
+.time.admin-open{cursor:default;padding-right:34px}
+.time.admin-booked{background:var(--pink-soft);border-color:var(--pink);cursor:default}
+.time.admin-held{background:#fff4d6;cursor:default}
+.time .x{position:absolute;top:6px;right:8px;background:none;border:0;cursor:pointer;color:var(--ink);opacity:.5;font-size:.8rem}
+.time .x:hover{opacity:1;color:#b3261e}
+/* alkalomtípus-választás */
+.step{font-size:1.2rem;margin:8px 0 14px}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:34px}
+.types .step{grid-column:1/-1;margin:0}
+.type-card{font:inherit;text-align:left;cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:6px;transition:.2s;color:var(--ink)}
+.type-card b{font-family:'Lora',serif;color:var(--plum);font-size:1.15rem}
+.type-card span{font-size:.92rem}
+.type-card small{color:var(--pink);font-weight:600;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.type-card:hover{border-color:var(--pink)}
+.type-card.on{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink-soft)}
+.type-single{margin-bottom:26px}
+.type-single b{display:block;font-family:'Lora',serif;color:var(--plum);font-size:1.3rem}
+/* admin űrlapok */
+.admin-form{background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px 30px}
+.admin-form h3{font-family:'Lora',serif;color:var(--plum);font-size:1.3rem;margin:26px 0 8px}
+.admin-form h3:first-child{margin-top:0}
+.admin-form .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.admin-form label{display:flex;flex-direction:column;gap:6px;font-size:.88rem;font-weight:600;color:var(--plum)}
+.admin-form input[type=text],.admin-form input[type=date],.admin-form input[type=time],.admin-form select,.admin-form textarea{font:inherit;font-weight:400;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--cream);color:var(--plum)}
+.admin-form .row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.admin-form .btn{border:0;cursor:pointer;font:inherit;font-weight:600}
+.admin-form .btn:disabled{opacity:.5;cursor:not-allowed}
+.admin-form .form-actions{margin-top:26px;flex-wrap:wrap}
+.admin-form .toggle{flex-direction:row;font-weight:500}
+.week{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:12px}
+.weekday{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:start}
+.weekday:last-child{border-bottom:0}
+.weekday.on{background:#fffafd}
+.wd-name{flex-direction:row!important;align-items:center;gap:10px!important;font-size:1rem!important;padding-top:6px}
+.wd-name input{accent-color:var(--pink);width:18px;height:18px}
+.ivs{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding-top:4px}
+.iv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.iv .x{background:none;border:0;cursor:pointer;opacity:.5;font-size:.85rem}
+.iv .x:hover{opacity:1;color:#b3261e}
+.form-err.small{font-size:.8rem;margin:0;width:100%}
+.link.danger{color:#b3261e}
+.type-list{display:flex;flex-direction:column;gap:10px;margin:14px 0 18px}
+.type-row{display:flex;justify-content:space-between;gap:16px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:14px 18px;flex-wrap:wrap}
+.type-row b{display:block;color:var(--plum);font-family:'Lora',serif;font-size:1.1rem}
+.type-row span{font-size:.9rem}
+.type-row.off{opacity:.6}
+.type-actions{display:flex;gap:16px;align-items:center}
+.type-edit{display:flex;flex-direction:column;gap:14px;border:1.5px dashed var(--pink);border-radius:18px;padding:20px;margin-top:8px}
+.type-edit .form-actions{margin-top:4px}
+@media(max-width:600px){.weekday{grid-template-columns:1fr}.admin-form{padding:22px 18px}}

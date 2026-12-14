@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { login, logout, loadProfile, saveProfile } from './firebase.js'
+import { MyBookings } from './Booking.jsx'
 
 const AGES = ['30–34', '35–39', '40–44', '45–49', '50+']
 const STATUS = [
@@ -105,6 +106,9 @@ export default function Profile({ user }) {
           </div>
         </div>
 
+        <MyBookings user={user} />
+
+        <h2 className="form-title">Az én történetem</h2>
         <form className="profile-form" onSubmit={submit}>
           <fieldset>
             <legend>Hogyan szólíthatlak?</legend>
