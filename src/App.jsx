@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
 import posts from './posts.json'
+import Profile, { LoginCard } from './Profile.jsx'
+import { watchUser } from './firebase.js'
 
 const SITE = 'https://revbeerve.hu'
 const T = SITE + '/wp-content/uploads/elementor/thumbs/'
@@ -59,6 +61,7 @@ function useRoute() {
   }, [])
   const m = hash.match(/^#\/blog(?:\/([^/?#]+))?\/?$/)
   if (m) return m[1] ? { page: 'post', slug: decodeURIComponent(m[1]), hash } : { page: 'blog', hash }
+  if (/^#\/profil\/?$/.test(hash)) return { page: 'profile', hash }
   return { page: 'home', hash }
 }
 
@@ -236,10 +239,12 @@ export default function App() {
   }, [])
   const route = useRoute()
   const prevPage = useRef(null)
+  const [user, setUser] = useState(undefined) // undefined = még tölt, null = nincs belépve
+  useEffect(() => watchUser(u => setUser(u || null)), [])
   // útvonalváltáskor: cikkre/blogra lapozva fel a tetejére, főoldali horgonynál a szakaszhoz
   useEffect(() => {
     const post = route.page === 'post' && posts.find(p => p.slug === route.slug)
-    document.title = post ? `${post.title} | RévbeÉrve` : route.page === 'blog' ? 'Blog | RévbeÉrve' : TITLE
+    document.title = post ? `${post.title} | RévbeÉrve` : route.page === 'blog' ? 'Blog | RévbeÉrve' : route.page === 'profile' ? 'Profilom | RévbeÉrve' : TITLE
     const id = route.hash.startsWith('#/') ? null : route.hash.slice(1)
     const prev = prevPage.current
     prevPage.current = route.page
@@ -263,11 +268,17 @@ export default function App() {
             <a href="#kuldetes">Küldetés</a>
             <a href="#blog">Blog</a>
             <a className="btn small" href={BOOK} target="_blank" rel="noreferrer">Időpontfoglalás</a>
+            <a className="account" href="#/profil" title={user ? 'Profilom' : 'Belépés'}>
+              {user?.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : <span className="acc-ico">{user ? (user.displayName || '?')[0] : '♡'}</span>}
+              <span className="acc-label">{user ? 'Profilom' : 'Belépés'}</span>
+            </a>
           </div>
         </div>
       </nav>
 
-      {route.page === 'post' ? <Post slug={route.slug} /> : route.page === 'blog' ? <BlogList /> : <Home />}
+      {route.page === 'profile'
+        ? (user === undefined ? <section className="page"><div className="wrap narrow"><p className="loading">Betöltés…</p></div></section> : user ? <Profile user={user} /> : <LoginCard />)
+        : route.page === 'post' ? <Post slug={route.slug} /> : route.page === 'blog' ? <BlogList /> : <Home />}
 
       <footer>
         <div className="soc">
